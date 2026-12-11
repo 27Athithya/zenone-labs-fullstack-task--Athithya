@@ -6,7 +6,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -28,6 +28,7 @@ model Task {
   description String?
   status      String   @default("TODO")
   priority    String   @default("MEDIUM")
+  completedAt DateTime?
   dueDate     DateTime?
   userId      String
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -37,3 +38,4 @@ model Task {
   @@index([userId])
   @@index([status])
 }
+

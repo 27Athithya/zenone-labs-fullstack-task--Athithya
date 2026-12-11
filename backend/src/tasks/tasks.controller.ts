@@ -2,6 +2,20 @@ import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, Requ
 import { TasksService } from './tasks.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
+import { IsIn, IsISO8601, IsOptional, IsString, MaxLength, Matches } from 'class-validator';
+
+class TaskFields {
+  @IsOptional() @IsString() @MaxLength(2000) description?: string;
+  @IsOptional() @IsIn(['TODO','IN_PROGRESS','REVIEW','DONE']) status?: string;
+  @IsOptional() @IsIn(['LOW','MEDIUM','HIGH']) priority?: string;
+  @IsOptional() @IsISO8601({ strict: true }) dueDate?: string;
+}
+class CreateTask extends TaskFields {
+  @IsString() @Matches(/\S/) @MaxLength(120) title: string;
+}
+class UpdateTask extends TaskFields {
+  @IsOptional() @IsString() @Matches(/\S/) @MaxLength(120) title?: string;
+}
 @Controller('tasks')
 @UseGuards(JwtAuthGuard)
 export class TasksController {
@@ -10,17 +24,11 @@ export class TasksController {
   @Post()
   async create(
     @Request() req,
-    @Body() body: {
-      title: string;
-      description?: string;
-      status?: string;
-      priority?: string;
-      dueDate?: string;
-    },
+    @Body() body: CreateTask,
   ) {
     return this.tasksService.create(req.user.id, {
-      ...body,
-      dueDate: body.dueDate ? new Date(body.dueDate) : undefined,
+      title: body.title, description: body.description, status: body.status, priority: body.priority,
+      dueDate: body.dueDate ? new Date(body.dueDate) : body.dueDate === null ? null : undefined,
     });
   }
 
@@ -47,17 +55,11 @@ export class TasksController {
   async update(
     @Request() req,
     @Param('id') id: string,
-    @Body() body: {
-      title?: string;
-      description?: string;
-      status?: string;
-      priority?: string;
-      dueDate?: string;
-    },
+    @Body() body: UpdateTask,
   ) {
     return this.tasksService.update(req.user.id, id, {
-      ...body,
-      dueDate: body.dueDate ? new Date(body.dueDate) : undefined,
+      title: body.title, description: body.description, status: body.status, priority: body.priority,
+      dueDate: body.dueDate ? new Date(body.dueDate) : body.dueDate === null ? null : undefined,
     });
   }
 

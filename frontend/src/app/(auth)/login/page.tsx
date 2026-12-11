@@ -1,5 +1,5 @@
-import { notFound } from 'next/navigation';
+import AuthForm from '@/components/auth/AuthForm';
 
-export default function LoginPage() {
-  notFound();
+export default function Page() {
+  return <AuthForm mode="login" />;
 }

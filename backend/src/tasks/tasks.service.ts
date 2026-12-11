@@ -1,6 +1,12 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
+function checkDeadline(date?: Date, previous?: Date) {
+  if (!date || date.getTime() === previous?.getTime()) return;
+  const now = new Date();
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  if (date.getTime() < today) throw new BadRequestException('Choose today or a future due date.');
+}
 @Injectable()
 export class TasksService {
   constructor(private prisma: PrismaService) {}
@@ -12,9 +18,11 @@ export class TasksService {
     priority?: string;
     dueDate?: Date;
   }) {
+    checkDeadline(data.dueDate);
     return this.prisma.task.create({
       data: {
         ...data,
+        completedAt: data.status === 'DONE' ? new Date() : null,
         userId,
       },
     });
@@ -44,9 +52,11 @@ export class TasksService {
     priority?: string;
     dueDate?: Date;
   }) {
+    const prior = await this.findOne(id, userId);
+    checkDeadline(data.dueDate, prior?.dueDate);
     return this.prisma.task.updateMany({
       where: { id, userId },
-      data,
+      data: { ...data, completedAt: data.status === undefined ? undefined : data.status === 'DONE' ? prior?.completedAt ?? new Date() : null },
     });
   }
 

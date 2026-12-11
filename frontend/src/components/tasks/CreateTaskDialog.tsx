@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { priorities, statuses, useTasks, type Task, type TaskInput } from '@/hooks/useTasks';
-import { formatDate, primaryButton, fieldClass } from './TaskStyles';
+import { useLocalToday, formatDate, primaryButton, fieldClass } from './TaskStyles';
 
-type Props = { mode: 'create' | 'view' | 'edit' | 'delete'; task?: Task; onClose: () => void; onEdit: () => void };
+type Props = { mode: 'create' | 'view' | 'edit' | 'delete'; initialDate?: string; task?: Task; onClose: () => void; onEdit: () => void };
 
-export default function TaskDialog({ mode, task, onClose, onEdit }: Props) {
+export default function TaskDialog({ mode, task, initialDate, onClose, onEdit }: Props) {
+  const today = useLocalToday();
   const dialog = useRef<HTMLDialogElement>(null);
   const save = useTasks((state) => state.save);
   const remove = useTasks((state) => state.remove);
@@ -18,7 +19,7 @@ export default function TaskDialog({ mode, task, onClose, onEdit }: Props) {
     return () => element?.close();
   }, []);
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
     const title = String(fields.get('title')).trim();
@@ -26,14 +27,14 @@ export default function TaskDialog({ mode, task, onClose, onEdit }: Props) {
       setError('Enter a task title.');
       return;
     }
-    save({
+    const saved = await save({
       title,
       description: String(fields.get('description')).trim(),
       priority: fields.get('priority') as TaskInput['priority'],
       status: fields.get('status') as TaskInput['status'],
-      dueDate: String(fields.get('dueDate')),
+      dueDate: String(fields.get('dueDate')) || (task?.dueDate && task.dueDate < today ? task.dueDate : ''),
     }, task?.id);
-    onClose();
+    if (saved) onClose();
   }
 
   const heading = { create: 'Create Task', view: 'Task Details', edit: 'Edit Task', delete: 'Delete Task' }[mode];
@@ -62,7 +63,7 @@ export default function TaskDialog({ mode, task, onClose, onEdit }: Props) {
           <p className="break-words">Delete &ldquo;{task.title}&rdquo;?</p>
           <div className="flex flex-wrap justify-end gap-2">
             <button type="button" autoFocus onClick={onClose} className={fieldClass}>Cancel</button>
-            <button type="button" className="rounded-md bg-light-error px-4 py-2 text-label-lg text-white" onClick={() => { remove(task.id); onClose(); }}>Delete Task</button>
+            <button type="button" className="rounded-md bg-light-error px-4 py-2 text-label-lg text-white" onClick={async () => { if (await remove(task.id)) onClose(); }}>Delete Task</button>
           </div>
         </div>
       )}
@@ -101,7 +102,8 @@ export default function TaskDialog({ mode, task, onClose, onEdit }: Props) {
             </label>
           </div>
           <label className="grid gap-1 text-label-lg">Due Date
-            <input type="date" name="dueDate" max="9999-12-31" defaultValue={task?.dueDate} className={fieldClass} />
+            {task?.dueDate && task.dueDate < today && <small>Existing deadline: {formatDate(task.dueDate)}. Leave blank to keep it.</small>}
+            <input type="date" name="dueDate" max="9999-12-31" min={today} defaultValue={task?.dueDate && task.dueDate < today ? "" : task?.dueDate || initialDate} className={fieldClass} />
           </label>
           {error && <p role="alert" className="text-body-sm text-light-error">{error}</p>}
           <div className="flex flex-wrap justify-end gap-2">

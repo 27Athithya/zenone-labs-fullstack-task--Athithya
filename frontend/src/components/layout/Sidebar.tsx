@@ -36,7 +36,7 @@ export default function Sidebar() {
             aria-controls="workspace-navigation"
             aria-expanded={expanded}
             onClick={() => setExpanded((open) => !open)}
-            className="inline-flex lg:hidden items-center justify-center w-7 h-7 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant shadow-sm transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low"
+            className="inline-flex lg:hidden items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant shadow-sm transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low"
           >
             <span className="material-symbols-outlined text-body-md" aria-hidden="true">
               {expanded ? 'close' : 'menu'}
@@ -83,31 +83,6 @@ export default function Sidebar() {
           </Link>
         </nav>
       </div>
-
-      {/* Upgrade to Pro Promo Card */}
-      <article className="hidden lg:flex mt-gutter-xl rounded-lg bg-light-inverse-surface p-gutter-md flex-col gap-gutter-sm relative overflow-hidden border border-light-primary">
-        <header className="flex flex-col gap-gutter-xs relative z-10">
-          <h3 className="font-headline text-title-md text-on-sidebar">Upgrade to Pro</h3>
-          <p className="text-body-sm text-on-sidebar opacity-85 text-pretty">
-            Unlock advanced features, team collaboration, and more.
-          </p>
-        </header>
-        <footer className="relative z-10 pt-gutter-xs">
-          <button
-            type="button"
-            className="w-full inline-flex items-center justify-center gap-gutter-xs py-gutter-sm px-gutter-md rounded-md bg-light-surface-container-lowest text-light-on-surface font-body text-label-md shadow-sm transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low"
-          >
-            <span
-              className="material-symbols-outlined text-body-md text-light-secondary"
-              style={{ fontVariationSettings: "'FILL' 1" }}
-              aria-hidden="true"
-            >
-              workspace_premium
-            </span>
-            <span>Upgrade Now</span>
-          </button>
-        </footer>
-      </article>
     </aside>
   );
 }

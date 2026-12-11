@@ -1,93 +1,76 @@
+'use client';
+
+import { useState } from 'react';
+import { priorities, useTasks } from '@/hooks/useTasks';
+import { panelClass, fieldClass, primaryButton, useLocalToday, localDateKey } from '@/components/tasks/TaskStyles';
+
+const day = 86400000;
+const percent = (count: number, total: number) => total ? Math.round(count * 100 / total) + '%' : '—';
+
 export default function AnalyticsPage() {
-  return (
-    <div className="flex flex-col gap-gutter-lg mx-auto">
-    <section className="flex flex-wrap items-center justify-between gap-gutter-md">
-      <div className="flex flex-col gap-gutter-xs">
-        <h1 className="font-headline text-headline-lg text-light-on-surface">Analytics</h1>
-        <p className="font-body text-body-sm text-light-on-surface-variant">Team velocity, completion rates, and workload distribution.</p>
-      </div>
-      <div className="flex flex-wrap items-center gap-gutter-sm">
-        <select aria-label="Date range" className="py-gutter-xs pl-3 pr-8 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-label-md text-light-on-surface">
-          <option>Last 30 Days</option>
-          <option>Last 90 Days</option>
-          <option>This Year</option>
-        </select>
-        <button type="button" className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-md bg-light-primary text-light-on-primary font-body text-label-lg shadow-sm hover:opacity-95">
-          <span className="material-symbols-outlined text-title-lg" aria-hidden="true">download</span>
-          <span>Export Report</span>
-        </button>
-      </div>
+  const tasks = useTasks(state => state.tasks);
+  const [period, setPeriod] = useState('30');
+  const today = useLocalToday();
+  if (!today) return <p role="status">Loading analytics…</p>;
+  const start = new Date(today + 'T00:00:00');
+  if (period === 'year') start.setMonth(0, 1);
+  else start.setDate(start.getDate() - Number(period) + 1);
+  const from = localDateKey(start);
+  const days = Math.round((Date.parse(today) - Date.parse(from)) / day) + 1;
+  const inRange = (value?: string) => {
+    if (!value) return false;
+    const date = localDateKey(new Date(value));
+    return date >= from && date <= today;
+  };
+  const created = tasks.filter(task => inRange(task.createdAt));
+  const completed = tasks.filter(task => inRange(task.completedAt));
+  const dated = completed.filter(task => task.dueDate);
+  const cycles = completed.flatMap(task => {
+    const elapsed = Date.parse(task.completedAt!) - Date.parse(task.createdAt || '');
+    return elapsed >= 0 ? [elapsed / day] : [];
+  });
+  const metrics = [
+    ['Completion of tasks created', percent(created.filter(t => t.status === 'Completed').length, created.length)],
+    ['Average time to completion', cycles.length ? (cycles.reduce((a,b) => a+b,0) / cycles.length).toFixed(1) + ' days' : '—'],
+    ['Completed by due date', percent(dated.filter(t => localDateKey(new Date(t.completedAt!)) <= t.dueDate).length, dated.length)],
+    ['Completions per week', (completed.length * 7 / days).toFixed(1)],
+  ];
+  const months: [string, number][] = [];
+  for (const cursor = new Date(start.getFullYear(), start.getMonth(), 1); localDateKey(cursor) <= today; cursor.setMonth(cursor.getMonth()+1)) {
+    const key = localDateKey(cursor).slice(0,7);
+    months.push([key, completed.filter(t => localDateKey(new Date(t.completedAt!)).startsWith(key)).length]);
+  }
+  const workload = priorities.map(priority => [priority, created.filter(t => t.priority === priority).length] as const);
+  function download() {
+    const rows = [['Period start','Period end','Metric','Value'],
+      ...[...metrics, ...months.map(([month,n]) => ['Completed ' + month,n]), ...workload.map(([p,n]) => [p + ' priority tasks created',n])]
+        .map(([label,value]) => [from,today,label,value])];
+    const url = URL.createObjectURL(new Blob([rows.map(row => row.join(',')).join('\r\n')], {type:'text/csv;charset=utf-8'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'taskflow-analytics-' + from + '-' + today + '.csv';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function bar(label: string, count: number, max: number) {
+    return <div key={label}><div className="mb-1 flex justify-between"><span>{label}</span><strong>{count}</strong></div>
+      <div className="h-2 overflow-hidden rounded-full bg-status-todo-bg"><div className="h-full rounded-full bg-light-primary" style={{width: (count * 100 / Math.max(1,max)) + '%'}} /></div></div>;
+  }
+  return <div className="space-y-5">
+    <header className="flex flex-wrap items-center justify-between gap-4">
+      <div><h1 className="font-headline text-headline-lg">Analytics</h1><p className="text-light-on-surface-variant">{from} – {today}</p></div>
+      <div className="flex flex-wrap gap-2"><select aria-label="Date range" className={fieldClass} value={period} onChange={e => setPeriod(e.target.value)}>
+        <option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="year">This year</option>
+      </select><button className={primaryButton} onClick={download}>Export report</button></div>
+    </header>
+    {!created.length && !completed.length && <p role="status">No tasks were created or completed in this period.</p>}
+    <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{metrics.map(([label,value]) =>
+      <article key={label} className={panelClass}><h2>{label}</h2><strong className="font-headline text-display-lg">{value}</strong></article>)}</section>
+    <section className="grid gap-4 lg:grid-cols-2">
+      <article className={panelClass + ' space-y-4'}><h2 className="font-headline text-title-lg">Monthly completions</h2>
+        {months.map(([month,count]) => bar(month,count,Math.max(...months.map(([,n]) => n))))}</article>
+      <article className={panelClass + ' space-y-4'}><h2 className="font-headline text-title-lg">Tasks created by priority</h2>
+        {workload.map(([label,count]) => bar(label,count,created.length))}</article>
     </section>
-
-    {/* 4 Analytics KPI Cards */}
-    <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch">
-      <article className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-xs">
-        <span className="text-label-md text-light-on-surface-variant">Completion Rate</span>
-        <div className="flex items-baseline justify-between">
-          <span className="font-headline text-display-lg text-light-on-surface tabular-nums">38%</span>
-          <span className="px-gutter-sm py-gutter-xs rounded-full bg-status-completed-bg text-on-status-completed-bg text-label-sm tabular-nums">+6.4%</span>
-        </div>
-      </article>
-      <article className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-xs">
-        <span className="text-label-md text-light-on-surface-variant">Avg. Cycle Time</span>
-        <div className="flex items-baseline justify-between">
-          <span className="font-headline text-display-lg text-light-on-surface tabular-nums">2.4d</span>
-          <span className="px-gutter-sm py-gutter-xs rounded-full bg-status-completed-bg text-on-status-completed-bg text-label-sm tabular-nums">-0.5d</span>
-        </div>
-      </article>
-      <article className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-xs">
-        <span className="text-label-md text-light-on-surface-variant">On-Time Delivery</span>
-        <div className="flex items-baseline justify-between">
-          <span className="font-headline text-display-lg text-light-on-surface tabular-nums">92%</span>
-          <span className="px-gutter-sm py-gutter-xs rounded-full bg-status-completed-bg text-on-status-completed-bg text-label-sm tabular-nums">+4.1%</span>
-        </div>
-      </article>
-      <article className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-xs">
-        <span className="text-label-md text-light-on-surface-variant">Weekly Velocity</span>
-        <div className="flex items-baseline justify-between">
-          <span className="font-headline text-display-lg text-light-on-surface tabular-nums">18</span>
-          <span className="px-gutter-sm py-gutter-xs rounded-full bg-status-progress-bg text-on-status-progress-bg text-label-sm tabular-nums">tasks/wk</span>
-        </div>
-      </article>
-    </section>
-
-    {/* Charts Row */}
-    <section className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-stretch">
-      <article className="lg:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
-        <header className="flex items-center justify-between">
-          <h2 className="font-headline text-title-lg text-light-on-surface">Monthly Task Throughput</h2>
-          <span className="text-label-sm text-light-on-surface-variant">Aug 2025 – Jan 2026</span>
-        </header>
-        <div className="grid grid-cols-6 gap-gutter-xs sm:gap-gutter-md items-end h-44 border-b border-light-outline-variant pb-2 pt-4">
-          <div className="flex flex-col items-center justify-end h-full gap-gutter-xs"><div className="w-full h-16 rounded-t-sm bg-light-surface-dim"></div><span className="text-label-sm text-light-on-surface-variant">Aug</span></div>
-          <div className="flex flex-col items-center justify-end h-full gap-gutter-xs"><div className="w-full h-24 rounded-t-sm bg-light-inverse-primary"></div><span className="text-label-sm text-light-on-surface-variant">Sep</span></div>
-          <div className="flex flex-col items-center justify-end h-full gap-gutter-xs"><div className="w-full h-20 rounded-t-sm bg-light-secondary-container"></div><span className="text-label-sm text-light-on-surface-variant">Oct</span></div>
-          <div className="flex flex-col items-center justify-end h-full gap-gutter-xs"><div className="w-full h-28 rounded-t-sm bg-sidebar-active"></div><span className="text-label-sm text-light-on-surface-variant">Nov</span></div>
-          <div className="flex flex-col items-center justify-end h-full gap-gutter-xs"><div className="w-full h-32 rounded-t-sm bg-sidebar-active"></div><span className="text-label-sm text-light-on-surface-variant">Dec</span></div>
-          <div className="flex flex-col items-center justify-end h-full gap-gutter-xs"><div className="w-full h-36 rounded-t-sm bg-light-primary"></div><span className="text-label-sm text-light-on-surface-variant">Jan</span></div>
-        </div>
-      </article>
-
-      <article className="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
-        <header><h2 className="font-headline text-title-lg text-light-on-surface">Workload by Priority</h2></header>
-        <div className="flex flex-col gap-gutter-md">
-          <div className="flex flex-col gap-gutter-xs">
-            <div className="flex justify-between text-body-sm"><span className="text-light-on-surface">High Priority</span><span className="text-label-md text-light-on-surface tabular-nums">12 tasks (25%)</span></div>
-            <div className="w-full h-2.5 rounded-full bg-status-todo-bg overflow-hidden"><div className="h-full w-1/4 rounded-full bg-light-primary"></div></div>
-          </div>
-          <div className="flex flex-col gap-gutter-xs">
-            <div className="flex justify-between text-body-sm"><span className="text-light-on-surface">Medium Priority</span><span className="text-label-md text-light-on-surface tabular-nums">24 tasks (50%)</span></div>
-            <div className="w-full h-2.5 rounded-full bg-status-todo-bg overflow-hidden"><div className="h-full w-1/2 rounded-full bg-light-secondary-container"></div></div>
-          </div>
-          <div className="flex flex-col gap-gutter-xs">
-            <div className="flex justify-between text-body-sm"><span className="text-light-on-surface">Low Priority</span><span className="text-label-md text-light-on-surface tabular-nums">12 tasks (25%)</span></div>
-            <div className="w-full h-2.5 rounded-full bg-status-todo-bg overflow-hidden"><div className="h-full w-1/4 rounded-full bg-light-tertiary-container"></div></div>
-          </div>
-        </div>
-      </article>
-    </section>
-
-
-    </div>
-  );
+  </div>;
 }

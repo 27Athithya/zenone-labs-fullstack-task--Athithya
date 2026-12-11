@@ -14,6 +14,6 @@ export class UsersController {
 
   @Put('profile')
   async updateProfile(@Request() req, @Body() body: { firstName?: string; lastName?: string }) {
-    return this.usersService.updateProfile(req.user.id, body);
+    return this.usersService.updateProfile(req.user.id, { firstName: body.firstName, lastName: body.lastName });
   }
 }

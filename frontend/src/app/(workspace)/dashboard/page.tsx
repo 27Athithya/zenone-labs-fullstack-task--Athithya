@@ -68,7 +68,7 @@ export default function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-gutter-lg">
-      <header className="flex flex-wrap items-center justify-between gap-gutter-md">
+      <header className="flex flex-wrap items-center justify-between gap-gutter-md rounded-xl border border-light-outline-variant bg-gradient-to-r from-light-surface-container-low to-white p-gutter-lg">
         <div className="flex items-center gap-3">
           <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-md bg-light-surface-container-high text-light-primary">
             <span className="material-symbols-outlined text-headline-md">wb_twilight</span>
@@ -81,7 +81,7 @@ export default function DashboardPage() {
         <CreateTaskButton />
       </header>
 
-      <section aria-label="Task metrics" className="grid gap-4 sm:grid-cols-2 min-[1440px]:grid-cols-4">
+      <section aria-label="Task metrics" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {metrics.map(({ label, count, icon, color }) => (
           <article key={label} className={`${panelClass} flex items-center gap-3`}>
             <span className={`grid size-11 shrink-0 place-items-center rounded-full ${color}`} aria-hidden="true">
