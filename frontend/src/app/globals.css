@@ -1,14 +1,24 @@
 @import url('https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-.material-symbols-outlined,
-.material-symbols-rounded,
-.material-symbols-sharp,
-.material-icons {
+@font-face {
+  font-family: 'Material Symbols Outlined';
+  src: url('/fonts/material-symbols-outlined.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+}
+
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-style: normal;
+  font-weight: 400;
+  font-feature-settings: 'liga';
+  text-transform: none;
+  letter-spacing: normal;
   display: inline-block;
   width: 1em;
   height: 1em;

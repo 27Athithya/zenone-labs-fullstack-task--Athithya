@@ -1,197 +1,137 @@
+'use client';
+
+import { useState } from 'react';
+import { statuses, type TaskStatus } from '@/constants/status';
+import { priorities, useTasks, type Task } from '@/hooks/useTasks';
+import { CreateTaskButton } from '@/components/tasks/TaskWorkspace';
+import { fieldClass, formatDate } from '@/components/tasks/TaskStyles';
+
+const columnColors: Record<TaskStatus, string> = {
+  'To Do': 'bg-light-outline',
+  'In Progress': 'bg-light-secondary',
+  'In Review': 'bg-light-primary',
+  Completed: 'bg-light-tertiary',
+};
+
+const priorityColors = {
+  Low: 'bg-status-completed-bg text-on-status-completed-bg',
+  Medium: 'bg-status-progress-bg text-on-status-progress-bg',
+  High: 'bg-status-overdue-bg text-on-status-overdue-bg',
+};
+
 export default function KanbanPage() {
+  const tasks = useTasks((state) => state.tasks);
+  const save = useTasks((state) => state.save);
+  const [priority, setPriority] = useState('all');
+  const [draggedId, setDraggedId] = useState<string | null>(null);
+  const [dropTarget, setDropTarget] = useState<TaskStatus | null>(null);
+  const [announcement, setAnnouncement] = useState('');
+  const visibleTasks = priority === 'all' ? tasks : tasks.filter((task) => task.priority === priority);
+
+  function clearDrag() {
+    setDraggedId(null);
+    setDropTarget(null);
+  }
+
+  function moveTask(task: Task, status: TaskStatus) {
+    if (task.status === status) return;
+    save({ ...task, status }, task.id);
+    setAnnouncement(`${task.title} moved to ${status}.`);
+  }
+
   return (
-    <div className="flex flex-col gap-gutter-lg mx-auto">
-    <section className="flex flex-wrap items-center justify-between gap-gutter-md">
-      <div className="flex flex-col gap-gutter-xs">
-        <h1 className="font-headline text-headline-lg text-light-on-surface">Kanban Board</h1>
-        <p className="font-body text-body-sm text-light-on-surface-variant">Track sprint tasks across workflow stages from backlog to completion.</p>
-      </div>
-      <div className="flex items-center gap-gutter-sm">
-        <button type="button" className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-label-md text-light-on-surface">
-          <span className="material-symbols-outlined text-body-md" aria-hidden="true">filter_list</span>
-          <span>Filter</span>
-        </button>
-        <button type="button" className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-md bg-light-primary text-light-on-primary font-body text-label-lg shadow-sm hover:opacity-95">
-          <span className="material-symbols-outlined text-title-lg" aria-hidden="true">add</span>
-          <span>Create Task</span>
-        </button>
-      </div>
-    </section>
-
-    {/* 4 Kanban Columns */}
-    <section aria-label="Kanban workflow columns" className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-start">
-
-      {/* Column 1: To Do */}
-      <div className="bg-light-surface-container-low border border-light-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-md">
-        <header className="flex items-center justify-between">
-          <div className="flex items-center gap-gutter-sm">
-            <span className="w-2.5 h-2.5 rounded-full bg-light-outline"></span>
-            <h2 className="font-headline text-title-md text-light-on-surface">To Do</h2>
-            <span className="px-gutter-sm py-gutter-xs rounded-full bg-status-todo-bg text-on-status-todo-bg text-label-sm tabular-nums">3</span>
-          </div>
-          <button type="button" aria-label="Add task to To Do" className="text-light-on-surface-variant hover:text-light-on-surface"><span className="material-symbols-outlined text-title-lg">add</span></button>
-        </header>
-
-        <div className="flex flex-col gap-gutter-sm">
-          <article className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
-            <div className="flex items-center justify-between">
-              <span className="px-gutter-sm py-gutter-xs rounded-full bg-status-progress-bg text-on-status-progress-bg text-label-sm">Medium</span>
-              <span className="material-symbols-outlined text-body-md text-light-on-surface-variant" aria-hidden="true">more_horiz</span>
-            </div>
-            <h3 className="font-body text-title-md text-light-on-surface">API integration</h3>
-            <p className="text-body-sm text-light-on-surface-variant">Integrate task APIs with backend and handle error states.</p>
-            <footer className="flex items-center justify-between pt-gutter-xs border-t border-light-outline-variant">
-              <span className="inline-flex items-center gap-gutter-xs text-label-sm text-light-on-surface-variant tabular-nums">
-                <span className="material-symbols-outlined text-label-md" aria-hidden="true">calendar_today</span>
-                <span>Jan 29</span>
-              </span>
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBOo3hly2kxcb0a5SADiYUUzFTE-zzb1pTXb-g-PW3-pjf42N732m2BGcvmuWqT8_eJja6Hv72YQ0F7VTxKNI0zk6frBXyfdpCB1cP6WVlzxNukkOIkIEMjQMDpCZk4cS6xxjNWT6IW4kPmbMGaViLlihnBvP4OK2uibnePuINSaOf8eE_mZJC1458dnoNUicoJnZCH3B9OZecDnijmDMEL7JPnTl8Mb1EI89NeV-Cx7UdyD74" alt="John Doe" className="w-6 h-6 rounded-full object-cover border border-light-outline-variant" />
-            </footer>
-          </article>
-
-          <article className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
-            <div className="flex items-center justify-between">
-              <span className="px-gutter-sm py-gutter-xs rounded-full bg-status-overdue-bg text-on-status-overdue-bg text-label-sm">High</span>
-              <span className="material-symbols-outlined text-body-md text-light-on-surface-variant" aria-hidden="true">more_horiz</span>
-            </div>
-            <h3 className="font-body text-title-md text-light-on-surface">Deploy to production</h3>
-            <p className="text-body-sm text-light-on-surface-variant">Deploy the application to Render and verify functionality.</p>
-            <footer className="flex items-center justify-between pt-gutter-xs border-t border-light-outline-variant">
-              <span className="inline-flex items-center gap-gutter-xs text-label-sm text-light-on-surface-variant tabular-nums">
-                <span className="material-symbols-outlined text-label-md" aria-hidden="true">calendar_today</span>
-                <span>Feb 02</span>
-              </span>
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBOo3hly2kxcb0a5SADiYUUzFTE-zzb1pTXb-g-PW3-pjf42N732m2BGcvmuWqT8_eJja6Hv72YQ0F7VTxKNI0zk6frBXyfdpCB1cP6WVlzxNukkOIkIEMjQMDpCZk4cS6xxjNWT6IW4kPmbMGaViLlihnBvP4OK2uibnePuINSaOf8eE_mZJC1458dnoNUicoJnZCH3B9OZecDnijmDMEL7JPnTl8Mb1EI89NeV-Cx7UdyD74" alt="John Doe" className="w-6 h-6 rounded-full object-cover border border-light-outline-variant" />
-            </footer>
-          </article>
+    <div className="flex flex-col gap-gutter-lg">
+      <header className="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div>
+          <h1 className="font-headline text-headline-lg">Kanban Board</h1>
+          <p className="text-body-sm text-light-on-surface-variant">Drag a task to another column or change its status on the card.</p>
         </div>
-      </div>
-
-      {/* Column 2: In Progress */}
-      <div className="bg-light-surface-container-low border border-light-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-md">
-        <header className="flex items-center justify-between">
-          <div className="flex items-center gap-gutter-sm">
-            <span className="w-2.5 h-2.5 rounded-full bg-light-secondary-container"></span>
-            <h2 className="font-headline text-title-md text-light-on-surface">In Progress</h2>
-            <span className="px-gutter-sm py-gutter-xs rounded-full bg-status-progress-bg text-on-status-progress-bg text-label-sm tabular-nums">3</span>
-          </div>
-          <button type="button" aria-label="Add task to In Progress" className="text-light-on-surface-variant hover:text-light-on-surface"><span className="material-symbols-outlined text-title-lg">add</span></button>
-        </header>
-
-        <div className="flex flex-col gap-gutter-sm">
-          <article className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
-            <div className="flex items-center justify-between">
-              <span className="px-gutter-sm py-gutter-xs rounded-full bg-status-overdue-bg text-on-status-overdue-bg text-label-sm">High</span>
-              <span className="material-symbols-outlined text-body-md text-light-on-surface-variant" aria-hidden="true">more_horiz</span>
-            </div>
-            <h3 className="font-body text-title-md text-light-on-surface">Design landing page</h3>
-            <p className="text-body-sm text-light-on-surface-variant">Create a modern and responsive landing page for TaskFlow.</p>
-            <footer className="flex items-center justify-between pt-gutter-xs border-t border-light-outline-variant">
-              <span className="inline-flex items-center gap-gutter-xs text-label-sm text-light-on-surface-variant tabular-nums">
-                <span className="material-symbols-outlined text-label-md" aria-hidden="true">calendar_today</span>
-                <span>Jan 28</span>
-              </span>
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBOo3hly2kxcb0a5SADiYUUzFTE-zzb1pTXb-g-PW3-pjf42N732m2BGcvmuWqT8_eJja6Hv72YQ0F7VTxKNI0zk6frBXyfdpCB1cP6WVlzxNukkOIkIEMjQMDpCZk4cS6xxjNWT6IW4kPmbMGaViLlihnBvP4OK2uibnePuINSaOf8eE_mZJC1458dnoNUicoJnZCH3B9OZecDnijmDMEL7JPnTl8Mb1EI89NeV-Cx7UdyD74" alt="John Doe" className="w-6 h-6 rounded-full object-cover border border-light-outline-variant" />
-            </footer>
-          </article>
-
-          <article className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
-            <div className="flex items-center justify-between">
-              <span className="px-gutter-sm py-gutter-xs rounded-full bg-status-progress-bg text-on-status-progress-bg text-label-sm">Medium</span>
-              <span className="material-symbols-outlined text-body-md text-light-on-surface-variant" aria-hidden="true">more_horiz</span>
-            </div>
-            <h3 className="font-body text-title-md text-light-on-surface">Write documentation</h3>
-            <p className="text-body-sm text-light-on-surface-variant">Prepare project documentation and setup guide.</p>
-            <footer className="flex items-center justify-between pt-gutter-xs border-t border-light-outline-variant">
-              <span className="inline-flex items-center gap-gutter-xs text-label-sm text-light-on-surface-variant tabular-nums">
-                <span className="material-symbols-outlined text-label-md" aria-hidden="true">calendar_today</span>
-                <span>Jan 30</span>
-              </span>
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBOo3hly2kxcb0a5SADiYUUzFTE-zzb1pTXb-g-PW3-pjf42N732m2BGcvmuWqT8_eJja6Hv72YQ0F7VTxKNI0zk6frBXyfdpCB1cP6WVlzxNukkOIkIEMjQMDpCZk4cS6xxjNWT6IW4kPmbMGaViLlihnBvP4OK2uibnePuINSaOf8eE_mZJC1458dnoNUicoJnZCH3B9OZecDnijmDMEL7JPnTl8Mb1EI89NeV-Cx7UdyD74" alt="John Doe" className="w-6 h-6 rounded-full object-cover border border-light-outline-variant" />
-            </footer>
-          </article>
+        <div className="flex flex-wrap items-center gap-2">
+          <select aria-label="Filter by priority" value={priority} onChange={(event) => setPriority(event.target.value)} className={fieldClass}>
+            <option value="all">All priorities</option>
+            {priorities.map((value) => <option key={value}>{value}</option>)}
+          </select>
+          <CreateTaskButton />
         </div>
+      </header>
+      <p className="sr-only" role="status">{announcement}</p>
+      <div className="grid items-stretch gap-gutter-md md:grid-cols-2 min-[1360px]:grid-cols-4">
+        {statuses.map((status) => {
+          const columnTasks = visibleTasks.filter((task) => task.status === status);
+          return (
+            <section
+              key={status}
+              aria-label={status}
+              onDragOver={(event) => {
+                if (!draggedId) return;
+                event.preventDefault();
+                event.dataTransfer.dropEffect = 'move';
+                setDropTarget(status);
+              }}
+              onDragLeave={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                  setDropTarget((current) => current === status ? null : current);
+                }
+              }}
+              onDrop={(event) => {
+                if (!draggedId) return;
+                event.preventDefault();
+                const task = tasks.find(({ id }) => id === draggedId);
+                if (task) moveTask(task, status);
+                clearDrag();
+              }}
+              className={`min-h-48 min-w-0 rounded-lg border p-gutter-md transition-colors ${
+                dropTarget === status
+                  ? 'border-light-primary bg-light-surface-container-high ring-1 ring-light-primary'
+                  : 'border-light-outline-variant bg-light-surface-container-low'
+              }`}
+            >
+              <header className="mb-4 flex items-center gap-2">
+                <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${columnColors[status]}`} />
+                <h2 className="font-headline text-title-md">{status}</h2>
+                <span className="rounded-full bg-white px-2 py-0.5 text-label-sm tabular-nums">{columnTasks.length}</span>
+              </header>
+              <div className="space-y-3">
+                {columnTasks.length === 0 && (
+                  <p className="rounded-md border border-dashed border-light-outline-variant p-3 text-body-sm text-light-on-surface-variant">
+                    {draggedId ? 'Drop task here' : 'No tasks'}
+                  </p>
+                )}
+                {columnTasks.map((task) => (
+                  <article
+                    key={task.id}
+                    draggable
+                    onDragStart={(event) => {
+                      event.dataTransfer.setData('text/plain', task.id);
+                      event.dataTransfer.effectAllowed = 'move';
+                      setDraggedId(task.id);
+                    }}
+                    onDragEnd={clearDrag}
+                    className={`cursor-grab space-y-2 rounded-md border border-light-outline-variant bg-white p-3 shadow-sm active:cursor-grabbing ${draggedId === task.id ? 'opacity-50' : ''}`}
+                  >
+                    <span className={`inline-flex rounded-full px-2 py-1 text-label-sm ${priorityColors[task.priority]}`}>{task.priority}</span>
+                    <h3 className="break-words text-title-md">{task.title}</h3>
+                    {task.description && <p className="line-clamp-3 break-words text-body-sm text-light-on-surface-variant">{task.description}</p>}
+                    <p className="flex items-center gap-1 text-label-sm text-light-on-surface-variant">
+                      <span className="material-symbols-outlined" aria-hidden="true">calendar_today</span>
+                      {formatDate(task.dueDate)}
+                    </p>
+                    <select
+                      aria-label={`Status for ${task.title}`}
+                      value={task.status}
+                      onChange={(event) => moveTask(task, event.target.value as TaskStatus)}
+                      className={`${fieldClass} w-full cursor-pointer`}
+                    >
+                      {statuses.map((value) => <option key={value}>{value}</option>)}
+                    </select>
+                  </article>
+                ))}
+              </div>
+            </section>
+          );
+        })}
       </div>
-
-      {/* Column 3: In Review */}
-      <div className="bg-light-surface-container-low border border-light-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-md">
-        <header className="flex items-center justify-between">
-          <div className="flex items-center gap-gutter-sm">
-            <span className="w-2.5 h-2.5 rounded-full bg-light-primary"></span>
-            <h2 className="font-headline text-title-md text-light-on-surface">In Review</h2>
-            <span className="px-gutter-sm py-gutter-xs rounded-full bg-status-overdue-bg text-on-status-overdue-bg text-label-sm tabular-nums">2</span>
-          </div>
-          <button type="button" aria-label="Add task to In Review" className="text-light-on-surface-variant hover:text-light-on-surface"><span className="material-symbols-outlined text-title-lg">add</span></button>
-        </header>
-
-        <div className="flex flex-col gap-gutter-sm">
-          <article className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
-            <div className="flex items-center justify-between">
-              <span className="px-gutter-sm py-gutter-xs rounded-full bg-status-overdue-bg text-on-status-overdue-bg text-label-sm">High</span>
-              <span className="material-symbols-outlined text-body-md text-light-on-surface-variant" aria-hidden="true">more_horiz</span>
-            </div>
-            <h3 className="font-body text-title-md text-light-on-surface">Set up CI/CD pipeline</h3>
-            <p className="text-body-sm text-light-on-surface-variant">Automate build, lint, and staging deploys on pull requests.</p>
-            <footer className="flex items-center justify-between pt-gutter-xs border-t border-light-outline-variant">
-              <span className="inline-flex items-center gap-gutter-xs text-label-sm text-light-on-surface-variant tabular-nums">
-                <span className="material-symbols-outlined text-label-md" aria-hidden="true">calendar_today</span>
-                <span>Feb 04</span>
-              </span>
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBOo3hly2kxcb0a5SADiYUUzFTE-zzb1pTXb-g-PW3-pjf42N732m2BGcvmuWqT8_eJja6Hv72YQ0F7VTxKNI0zk6frBXyfdpCB1cP6WVlzxNukkOIkIEMjQMDpCZk4cS6xxjNWT6IW4kPmbMGaViLlihnBvP4OK2uibnePuINSaOf8eE_mZJC1458dnoNUicoJnZCH3B9OZecDnijmDMEL7JPnTl8Mb1EI89NeV-Cx7UdyD74" alt="John Doe" className="w-6 h-6 rounded-full object-cover border border-light-outline-variant" />
-            </footer>
-          </article>
-        </div>
-      </div>
-
-      {/* Column 4: Completed */}
-      <div className="bg-light-surface-container-low border border-light-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-md">
-        <header className="flex items-center justify-between">
-          <div className="flex items-center gap-gutter-sm">
-            <span className="w-2.5 h-2.5 rounded-full bg-light-tertiary-container"></span>
-            <h2 className="font-headline text-title-md text-light-on-surface">Completed</h2>
-            <span className="px-gutter-sm py-gutter-xs rounded-full bg-status-completed-bg text-on-status-completed-bg text-label-sm tabular-nums">18</span>
-          </div>
-          <button type="button" aria-label="Add task to Completed" className="text-light-on-surface-variant hover:text-light-on-surface"><span className="material-symbols-outlined text-title-lg">add</span></button>
-        </header>
-
-        <div className="flex flex-col gap-gutter-sm">
-          <article className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
-            <div className="flex items-center justify-between">
-              <span className="px-gutter-sm py-gutter-xs rounded-full bg-status-completed-bg text-on-status-completed-bg text-label-sm">Low</span>
-              <span className="material-symbols-outlined text-body-md text-light-tertiary" aria-hidden="true">check_circle</span>
-            </div>
-            <h3 className="font-body text-title-md text-light-on-surface">Fix login validation</h3>
-            <p className="text-body-sm text-light-on-surface-variant">Resolve form validation issues in the authentication flow.</p>
-            <footer className="flex items-center justify-between pt-gutter-xs border-t border-light-outline-variant">
-              <span className="inline-flex items-center gap-gutter-xs text-label-sm text-light-on-surface-variant tabular-nums">
-                <span className="material-symbols-outlined text-label-md" aria-hidden="true">calendar_today</span>
-                <span>Jan 25</span>
-              </span>
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBOo3hly2kxcb0a5SADiYUUzFTE-zzb1pTXb-g-PW3-pjf42N732m2BGcvmuWqT8_eJja6Hv72YQ0F7VTxKNI0zk6frBXyfdpCB1cP6WVlzxNukkOIkIEMjQMDpCZk4cS6xxjNWT6IW4kPmbMGaViLlihnBvP4OK2uibnePuINSaOf8eE_mZJC1458dnoNUicoJnZCH3B9OZecDnijmDMEL7JPnTl8Mb1EI89NeV-Cx7UdyD74" alt="John Doe" className="w-6 h-6 rounded-full object-cover border border-light-outline-variant" />
-            </footer>
-          </article>
-
-          <article className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
-            <div className="flex items-center justify-between">
-              <span className="px-gutter-sm py-gutter-xs rounded-full bg-status-completed-bg text-on-status-completed-bg text-label-sm">Medium</span>
-              <span className="material-symbols-outlined text-body-md text-light-tertiary" aria-hidden="true">check_circle</span>
-            </div>
-            <h3 className="font-body text-title-md text-light-on-surface">User testing interviews</h3>
-            <p className="text-body-sm text-light-on-surface-variant">Synthesize usability findings from 6 customer sessions.</p>
-            <footer className="flex items-center justify-between pt-gutter-xs border-t border-light-outline-variant">
-              <span className="inline-flex items-center gap-gutter-xs text-label-sm text-light-on-surface-variant tabular-nums">
-                <span className="material-symbols-outlined text-label-md" aria-hidden="true">calendar_today</span>
-                <span>Jan 23</span>
-              </span>
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBOo3hly2kxcb0a5SADiYUUzFTE-zzb1pTXb-g-PW3-pjf42N732m2BGcvmuWqT8_eJja6Hv72YQ0F7VTxKNI0zk6frBXyfdpCB1cP6WVlzxNukkOIkIEMjQMDpCZk4cS6xxjNWT6IW4kPmbMGaViLlihnBvP4OK2uibnePuINSaOf8eE_mZJC1458dnoNUicoJnZCH3B9OZecDnijmDMEL7JPnTl8Mb1EI89NeV-Cx7UdyD74" alt="John Doe" className="w-6 h-6 rounded-full object-cover border border-light-outline-variant" />
-            </footer>
-          </article>
-        </div>
-      </div>
-
-    </section>
-
-
     </div>
   );
 }
+

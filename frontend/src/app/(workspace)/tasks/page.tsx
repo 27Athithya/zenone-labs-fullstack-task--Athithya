@@ -1,3 +1,4 @@
+import { statuses, type TaskStatus } from '@/constants/status';
 import TasksView from './TasksView';
 
 export default async function TasksPage({ searchParams }: {
@@ -5,7 +6,7 @@ export default async function TasksPage({ searchParams }: {
 }) {
   const { q, status, priority } = await searchParams;
   const initialQuery = typeof q === 'string' ? q : '';
-  const initialStatus = typeof status === 'string' && ['In Progress', 'To Do', 'Completed'].includes(status) ? status : 'all';
+  const initialStatus = typeof status === 'string' && statuses.includes(status as TaskStatus) ? status : 'all';
   const initialPriority = typeof priority === 'string' && ['High', 'Medium', 'Low'].includes(priority) ? priority : 'all';
 
   return (
