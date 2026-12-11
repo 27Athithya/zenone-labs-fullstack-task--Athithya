@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { TaskStatus, Priority } from '@prisma/client';
 
 @Injectable()
 export class TasksService {
@@ -9,8 +8,8 @@ export class TasksService {
   async create(userId: string, data: {
     title: string;
     description?: string;
-    status?: TaskStatus;
-    priority?: Priority;
+    status?: string;
+    priority?: string;
     dueDate?: Date;
   }) {
     return this.prisma.task.create({
@@ -21,7 +20,7 @@ export class TasksService {
     });
   }
 
-  async findAll(userId: string, filters?: { status?: TaskStatus; priority?: Priority }) {
+  async findAll(userId: string, filters?: { status?: string; priority?: string }) {
     return this.prisma.task.findMany({
       where: {
         userId,
@@ -38,11 +37,11 @@ export class TasksService {
     });
   }
 
-  async update(id: string, userId: string, data: {
+  async update(userId: string, id: string, data: {
     title?: string;
     description?: string;
-    status?: TaskStatus;
-    priority?: Priority;
+    status?: string;
+    priority?: string;
     dueDate?: Date;
   }) {
     return this.prisma.task.updateMany({

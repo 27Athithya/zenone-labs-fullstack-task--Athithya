@@ -1,11 +1,12 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 const navigationItems = [
   { href: '/dashboard', icon: 'home', label: 'Dashboard' },
-  { href: '/my-tasks', icon: 'checklist', label: 'My Tasks' },
+  { href: '/tasks', icon: 'checklist', label: 'My Tasks' },
   { href: '/kanban', icon: 'view_kanban', label: 'Kanban Board' },
   { href: '/calendar', icon: 'calendar_today', label: 'Calendar' },
   { href: '/analytics', icon: 'bar_chart', label: 'Analytics' },
@@ -13,9 +14,10 @@ const navigationItems = [
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const [expanded, setExpanded] = useState(false);
 
   return (
-    <aside className="w-full lg:w-60 shrink-0 min-h-screen bg-sidebar text-on-sidebar flex flex-col justify-between p-gutter-md relative">
+    <aside className="w-full lg:w-60 shrink-0 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto bg-sidebar text-on-sidebar flex flex-col justify-between p-gutter-md relative">
       {/* Top Brand & Navigation */}
       <div className="flex flex-col gap-gutter-xl">
         {/* Brand Row */}
@@ -30,23 +32,27 @@ export default function Sidebar() {
           </div>
           <button
             type="button"
-            aria-label="Collapse sidebar"
-            className="hidden lg:inline-flex items-center justify-center w-7 h-7 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant shadow-sm -mr-7 z-10 transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low"
+            aria-label="Toggle navigation"
+            aria-controls="workspace-navigation"
+            aria-expanded={expanded}
+            onClick={() => setExpanded((open) => !open)}
+            className="inline-flex lg:hidden items-center justify-center w-7 h-7 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant shadow-sm transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low"
           >
             <span className="material-symbols-outlined text-body-md" aria-hidden="true">
-              keyboard_double_arrow_left
+              {expanded ? 'close' : 'menu'}
             </span>
           </button>
         </div>
 
         {/* Primary Nav */}
-        <nav aria-label="Primary navigation" className="flex flex-col gap-gutter-xs">
+        <nav id="workspace-navigation" aria-label="Primary navigation" className={`${expanded ? 'flex' : 'hidden'} lg:flex flex-col gap-gutter-xs`}>
           {navigationItems.map((item) => {
             const isActive = pathname === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={() => setExpanded(false)}
                 aria-current={isActive ? 'page' : undefined}
                 className={
                   isActive
@@ -66,27 +72,20 @@ export default function Sidebar() {
 
           <Link
             href="/settings"
-            className="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-on-sidebar opacity-85 hover:opacity-100 hover:bg-light-inverse-surface font-body text-body-md transition-colors duration-state-change ease-state-change"
+            onClick={() => setExpanded(false)}
+            aria-current={pathname === '/settings' ? 'page' : undefined}
+            className="aria-[current=page]:bg-light-primary aria-[current=page]:opacity-100 flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-on-sidebar opacity-85 hover:opacity-100 hover:bg-light-inverse-surface font-body text-body-md transition-colors duration-state-change ease-state-change"
           >
             <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
               settings
             </span>
             <span>Settings</span>
           </Link>
-          <Link
-            href="/logout"
-            className="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-on-sidebar opacity-85 hover:opacity-100 hover:bg-light-inverse-surface font-body text-body-md transition-colors duration-state-change ease-state-change"
-          >
-            <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
-              logout
-            </span>
-            <span>Logout</span>
-          </Link>
         </nav>
       </div>
 
       {/* Upgrade to Pro Promo Card */}
-      <article className="mt-gutter-xl rounded-lg bg-light-inverse-surface p-gutter-md flex flex-col gap-gutter-sm relative overflow-hidden border border-light-primary">
+      <article className="hidden lg:flex mt-gutter-xl rounded-lg bg-light-inverse-surface p-gutter-md flex-col gap-gutter-sm relative overflow-hidden border border-light-primary">
         <header className="flex flex-col gap-gutter-xs relative z-10">
           <h3 className="font-headline text-title-md text-on-sidebar">Upgrade to Pro</h3>
           <p className="text-body-sm text-on-sidebar opacity-85 text-pretty">

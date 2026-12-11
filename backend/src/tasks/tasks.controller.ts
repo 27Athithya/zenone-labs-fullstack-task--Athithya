@@ -1,7 +1,6 @@
 import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, Request } from '@nestjs/common';
 import { TasksService } from './tasks.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { TaskStatus, Priority } from '@prisma/client';
 
 @Controller('tasks')
 @UseGuards(JwtAuthGuard)
@@ -14,8 +13,8 @@ export class TasksController {
     @Body() body: {
       title: string;
       description?: string;
-      status?: TaskStatus;
-      priority?: Priority;
+      status?: string;
+      priority?: string;
       dueDate?: string;
     },
   ) {
@@ -28,8 +27,8 @@ export class TasksController {
   @Get()
   async findAll(
     @Request() req,
-    @Query('status') status?: TaskStatus,
-    @Query('priority') priority?: Priority,
+    @Query('status') status?: string,
+    @Query('priority') priority?: string,
   ) {
     return this.tasksService.findAll(req.user.id, { status, priority });
   }
@@ -51,8 +50,8 @@ export class TasksController {
     @Body() body: {
       title?: string;
       description?: string;
-      status?: TaskStatus;
-      priority?: Priority;
+      status?: string;
+      priority?: string;
       dueDate?: string;
     },
   ) {

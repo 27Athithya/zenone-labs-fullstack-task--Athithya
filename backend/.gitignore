@@ -1,0 +1,8 @@
+# NestJS output
+/dist/
+
+# Local Prisma SQLite databases and sidecar files
+/prisma/**/*.db
+/prisma/**/*.db-journal
+/prisma/**/*.db-shm
+/prisma/**/*.db-wal

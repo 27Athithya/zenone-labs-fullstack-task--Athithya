@@ -1,10 +1,10 @@
-'use client';
+import Link from 'next/link';
 
 export default function Header() {
   return (
-    <header className="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-xl py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
+    <header className="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-md sm:px-gutter-xl py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
       {/* Global Search */}
-      <div className="relative flex-1 min-w-64 max-w-md">
+      <form action="/tasks" role="search" className="relative w-full sm:flex-1 sm:max-w-md">
         <span
           className="material-symbols-outlined text-title-lg text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
           aria-hidden="true"
@@ -13,17 +13,18 @@ export default function Header() {
         </span>
         <input
           type="search"
-          aria-label="Search tasks, projects, or users"
-          placeholder="Search tasks, projects, or users..."
-          className="w-full pl-10 pr-16 py-gutter-sm rounded-md bg-light-background border border-light-outline-variant text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+          name="q"
+          aria-label="Search tasks"
+          placeholder="Search tasks..."
+          className="w-full pl-10 pr-10 py-gutter-sm rounded-md bg-light-background border border-light-outline-variant text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary"
         />
-        <kbd className="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant absolute right-2 top-1/2 -translate-y-1/2">
-          Ctrl + K
-        </kbd>
-      </div>
+        <button type="submit" aria-label="Submit task search" className="absolute right-2 top-1/2 -translate-y-1/2 rounded-sm p-1 text-light-primary hover:bg-light-surface-container-low">
+          <span className="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+        </button>
+      </form>
 
       {/* Right Header Controls */}
-      <div className="flex items-center gap-gutter-md">
+      <div className="flex flex-wrap items-center gap-gutter-sm sm:gap-gutter-md">
         {/* Theme Toggle Pill */}
         <div
           className="inline-flex items-center gap-gutter-xs p-gutter-xs rounded-full bg-light-background border border-light-outline-variant"
@@ -75,8 +76,8 @@ export default function Header() {
         </div>
 
         {/* User Profile */}
-        <button
-          type="button"
+        <Link
+          href="/settings"
           className="inline-flex items-center gap-gutter-sm pl-gutter-xs pr-gutter-sm py-gutter-xs rounded-full hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change"
         >
           <img
@@ -88,7 +89,7 @@ export default function Header() {
           <span className="material-symbols-outlined text-body-md text-light-on-surface-variant" aria-hidden="true">
             keyboard_arrow_down
           </span>
-        </button>
+        </Link>
       </div>
     </header>
   );

@@ -7,7 +7,7 @@ export default function WorkspaceLayout({ children }: { children: React.ReactNod
       <Sidebar />
       <div className="flex-1 min-w-0 flex flex-col">
         <Header />
-        <main className="flex-1 p-gutter-xl max-w-screen-2xl w-full mx-auto">{children}</main>
+        <main className="flex-1 min-w-0 p-gutter-md sm:p-gutter-xl max-w-screen-2xl w-full mx-auto">{children}</main>
       </div>
     </div>
   );
