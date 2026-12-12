@@ -6,9 +6,12 @@ async function bootstrap() {
   try {
     const app = await NestFactory.create(AppModule);
     
-    // Enable CORS
+    const allowedOrigins = process.env.CORS_ORIGINS?.split(',')
+      .map(origin => origin.trim())
+      .filter(Boolean);
+
     app.enableCors({
-      origin: ['http://localhost:3000', 'http://localhost:3001'],
+      origin: allowedOrigins ?? ['http://localhost:3000', 'http://localhost:3001'],
       credentials: true,
     });
 
@@ -23,8 +26,8 @@ async function bootstrap() {
     // API prefix
     app.setGlobalPrefix('api');
 
-    const port = process.env.PORT || 3001;
-    await app.listen(port);
+    const port = Number(process.env.PORT || 3001);
+    await app.listen(port, '0.0.0.0');
     
     console.log(`🚀 Application is running on: http://localhost:${port}/api`);
   } catch (error) {
