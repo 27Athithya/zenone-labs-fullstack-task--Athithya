@@ -41,12 +41,12 @@ export default function KanbanPage() {
 
   return (
     <div className="flex flex-col gap-gutter-lg">
-      <header className="flex flex-wrap items-center justify-between gap-gutter-md">
+      <header className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-gutter-md">
         <div>
           <h1 className="font-headline text-headline-lg">Kanban Board</h1>
           <p className="text-body-sm text-light-on-surface-variant">Drag a task to another column or change its status on the card.</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
           <select aria-label="Filter by priority" value={priority} onChange={(event) => setPriority(event.target.value)} className={fieldClass}>
             <option value="all">All priorities</option>
             {priorities.map((value) => <option key={value}>{value}</option>)}
@@ -55,7 +55,7 @@ export default function KanbanPage() {
         </div>
       </header>
       <p className="sr-only" role="status">{announcement}</p>
-      <div className="grid items-stretch gap-gutter-md md:grid-cols-2 min-[1360px]:grid-cols-4">
+      <div className="grid items-stretch gap-gutter-md sm:grid-cols-2 min-[1360px]:grid-cols-4">
         {statuses.map((status) => {
           const columnTasks = visibleTasks.filter((task) => task.status === status);
           return (

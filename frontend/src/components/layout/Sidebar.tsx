@@ -17,9 +17,9 @@ export default function Sidebar() {
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <aside className="w-full lg:w-60 shrink-0 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto bg-sidebar text-on-sidebar flex flex-col justify-between p-gutter-md relative">
+    <aside className="sticky top-0 z-50 w-full shrink-0 bg-sidebar text-on-sidebar lg:static lg:h-screen lg:w-60 lg:overflow-y-auto">
       {/* Top Brand & Navigation */}
-      <div className="flex flex-col gap-gutter-xl">
+      <div className="relative flex flex-col gap-gutter-xl p-gutter-md lg:gap-gutter-xl">
         {/* Brand Row */}
         <div className="flex items-center justify-between px-gutter-sm pt-gutter-xs">
           <div className="flex items-center gap-gutter-sm">
@@ -45,7 +45,7 @@ export default function Sidebar() {
         </div>
 
         {/* Primary Nav */}
-        <nav id="workspace-navigation" aria-label="Primary navigation" className={`${expanded ? 'flex' : 'hidden'} lg:flex flex-col gap-gutter-xs`}>
+        <nav id="workspace-navigation" aria-label="Primary navigation" className={`${expanded ? 'flex' : 'hidden'} absolute inset-x-3 top-full flex-col gap-gutter-xs rounded-lg bg-sidebar p-2 shadow-xl lg:static lg:flex lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none`}>
           {navigationItems.map((item) => {
             const isActive = pathname === item.href;
             return (

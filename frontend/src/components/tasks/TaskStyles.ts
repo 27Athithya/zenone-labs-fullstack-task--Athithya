@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react';
 
-export const primaryButton = 'inline-flex items-center justify-center gap-2 rounded-md bg-light-primary px-4 py-2 text-label-lg text-white shadow-sm hover:opacity-90';
+export const primaryButton = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-light-primary px-4 py-2 text-label-lg text-white shadow-sm hover:opacity-90';
 export const fieldClass = 'min-w-0 rounded-md border border-light-outline-variant bg-light-background px-3 py-2 text-body-sm focus-visible:outline-light-primary';
-export const panelClass = 'min-w-0 rounded-lg border border-light-outline-variant bg-white p-gutter-md shadow-sm sm:p-gutter-lg';
+export const panelClass = 'min-w-0 rounded-lg border border-light-outline-variant bg-white p-3 shadow-sm sm:p-gutter-lg';
 
 export function formatDate(date: string) {
   return date ? new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(date)) : 'No due date';

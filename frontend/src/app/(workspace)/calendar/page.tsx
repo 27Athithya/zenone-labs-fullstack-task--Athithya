@@ -17,14 +17,14 @@ export default function CalendarPage() {
   const days = new Date(first.getFullYear(), first.getMonth()+1, 0).getDate();
   const title = first.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   return <div className="space-y-4">
-    <header className="flex flex-wrap items-center justify-between gap-3">
+    <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <h1 className="font-headline text-headline-lg">Calendar</h1>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
         <button className={fieldClass} aria-label="Previous month" onClick={() => setOffset(offset-1)}>‹</button>
-        <h2 aria-live="polite" className="font-headline text-title-lg">{title}</h2>
+        <h2 aria-live="polite" className="col-span-2 text-center font-headline text-title-lg sm:order-first sm:col-span-1">{title}</h2>
         <button className={fieldClass} aria-label="Next month" onClick={() => setOffset(offset+1)}>›</button>
         <button className={fieldClass} onClick={() => setOffset(0)}>Today</button>
-        <button className={primaryButton} disabled={offset < 0} onClick={() => setScheduled(offset === 0 ? today : localDateKey(first))}>Schedule task</button>
+        <button className={`${primaryButton} col-span-2 w-full sm:col-span-1 sm:w-auto`} disabled={offset < 0} onClick={() => setScheduled(offset === 0 ? today : localDateKey(first))}>Schedule task</button>
       </div>
     </header>
     <section aria-label={title} className="overflow-x-auto rounded-lg border border-light-outline-variant bg-white">

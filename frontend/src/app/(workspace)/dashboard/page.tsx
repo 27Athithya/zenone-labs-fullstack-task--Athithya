@@ -68,7 +68,7 @@ export default function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-gutter-lg">
-      <header className="flex flex-wrap items-center justify-between gap-gutter-md rounded-xl border border-light-outline-variant bg-gradient-to-r from-light-surface-container-low to-white p-gutter-lg">
+      <header className="flex flex-col items-stretch gap-4 rounded-xl border border-light-outline-variant bg-gradient-to-r from-light-surface-container-low to-white p-4 sm:flex-row sm:items-center sm:justify-between sm:p-gutter-lg">
         <div className="flex items-center gap-3">
           <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-md bg-light-surface-container-high text-light-primary">
             <span className="material-symbols-outlined text-headline-md">wb_twilight</span>
@@ -78,10 +78,10 @@ export default function DashboardPage() {
             <p className="text-body-sm text-light-on-surface-variant">Your task overview{todayKey && ` for ${formatDate(todayKey)}`}.</p>
           </div>
         </div>
-        <CreateTaskButton />
+        <div className="sm:shrink-0"><CreateTaskButton /></div>
       </header>
 
-      <section aria-label="Task metrics" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label="Task metrics" className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
         {metrics.map(({ label, count, icon, color }) => (
           <article key={label} className={`${panelClass} flex items-center gap-3`}>
             <span className={`grid size-11 shrink-0 place-items-center rounded-full ${color}`} aria-hidden="true">
@@ -89,7 +89,7 @@ export default function DashboardPage() {
             </span>
             <div>
               <h2 className="text-label-md text-light-on-surface-variant">{label}</h2>
-              <p className="font-headline text-display-lg tabular-nums">{count}</p>
+            <p className="font-headline text-display-lg-mobile sm:text-display-lg tabular-nums">{count}</p>
             </div>
           </article>
         ))}
@@ -117,7 +117,7 @@ export default function DashboardPage() {
 
         <article className={`${panelClass} flex flex-col gap-4`}>
           <SectionTitle icon="donut_large">Task Status Distribution</SectionTitle>
-          <div className="flex flex-wrap items-center justify-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
             <div className="grid size-28 shrink-0 place-items-center rounded-full" style={{ background: `conic-gradient(#4C691A ${completedEnd}%, #FEB648 ${completedEnd}% ${activeEnd}%, #9E4718 ${activeEnd}% ${reviewEnd}%, #F3ECE4 ${reviewEnd}%)` }}>
               <div className="grid size-20 place-content-center rounded-full bg-white text-center">
                 <strong className="font-headline text-headline-md tabular-nums">{tasks.length}</strong>

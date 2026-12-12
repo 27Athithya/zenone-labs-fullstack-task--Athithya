@@ -32,5 +32,18 @@
 
 body {
   font-family: 'Instrument Sans', sans-serif;
+  min-width: 320px;
+  overflow-x: hidden;
 }
 :root { color-scheme: light; }
+
+button,
+input,
+select,
+textarea {
+  max-width: 100%;
+}
+
+@media (max-width: 639px) {
+  html { font-size: 15px; }
+}
